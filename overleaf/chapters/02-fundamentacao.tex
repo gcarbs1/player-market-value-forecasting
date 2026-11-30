@@ -1,0 +1,55 @@
+\section{Fundamentação teórica}
+\label{cap:fundamentacao}
+
+\subsection{Regressão extrínseca de séries temporais}
+
+Uma tarefa de regressão extrínseca associa uma série temporal a uma variável
+alvo escalar que não é uma observação futura da própria série
+\cite{tan2021tser}. Seja
+\begin{equation}
+  \mathcal D=\{(X_i,\boldsymbol z_i,y_i)\}_{i=1}^{n},\qquad
+  X_i\in\mathbb R^{C\times T},\qquad y_i=\log v_i,
+  \label{eq:tarefa}
+\end{equation}
+em que $X_i$ contém $C$ canais observados em até $T$ partidas anteriores
+à transferência $i$, $\boldsymbol z_i$ reúne as demais variáveis conhecidas
+na data de referência e $v_i$ é o valor de transferência em euros. Busca-se
+uma função $f$ tal que $\widehat y_i=f(X_i,\boldsymbol z_i)$ minimize o erro
+fora da amostra. A escala logarítmica permite comparar transferências de
+ordens de grandeza distintas: um erro absoluto de 0,1 no logaritmo equivale
+aproximadamente a uma discrepância relativa de 10\%.
+
+A mesma função pode ser avaliada para um jogador, uma data de referência
+e um clube comprador especificados, desde que suas entradas estejam
+definidas nessa data. A sequência das estimativas assim obtidas não é uma
+previsão da série de partidas: cada ponto utiliza somente o histórico
+disponível até a data correspondente.
+
+\subsection{Modelos para a janela de partidas}
+
+O LightGBM combina árvores de decisão por \emph{gradient boosting}:
+cada árvore é acrescentada para reduzir a perda das previsões acumuladas
+\cite{ke2017lightgbm}. Com perda absoluta
+$\ell(y,\widehat y)=|y-\widehat y|$, o ajuste busca uma mediana
+condicional da variável alvo. Como uma árvore recebe um vetor de
+dimensão fixa, a janela temporal é convertida em estatísticas por canal.
+A representação conserva nível, dispersão e tendência, mas descarta
+parte da ordem das observações.
+
+A InceptionTime processa a série por convoluções de diferentes extensões
+em paralelo, combinadas em blocos residuais
+\cite{ismailfawaz2020inceptiontime}. Os filtros identificam padrões
+locais em diferentes escalas de partidas. Uma operação de agregação
+temporal converte a saída em um vetor que pode ser combinado às
+variáveis da transferência.
+
+\newpage
+Em um Transformer, a atenção relaciona representações da sequência por
+meio de pesos dependentes das próprias entradas
+\cite{vaswani2017attention}. O PatchTST divide a série em trechos
+contíguos que atuam como \emph{tokens} \cite{nie2023patchtst}. Neste
+trabalho, adapta-se essa ideia à regressão extrínseca: os trechos
+codificam partidas anteriores e um token adicional contém as variáveis
+da transferência. Assim, a rede relaciona a trajetória recente ao
+contexto do jogador e dos clubes, sem tratar a variável alvo como
+continuação da série.

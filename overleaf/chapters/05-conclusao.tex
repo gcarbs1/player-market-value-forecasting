@@ -1,0 +1,41 @@
+\section{Conclusão}
+\label{cap:conclusao}
+
+Formulou-se a previsão do valor de transferência como regressão extrínseca
+da série das 20 partidas anteriores à data de referência. Na validação por
+jogador, com 11.791 transferências, o LightGBM sobre resumos obteve MAE de
+0,399 no logaritmo do valor pago. Quanto à primeira questão, o erro foi
+35,3\% menor que o do valor de
+mercado usado diretamente como previsão e 19,6\% menor que o do LightGBM sem
+série. Entre os modelos com a série, o LightGBM superou o Transformer por trechos (0,417)
+e a InceptionTime (0,418), e manteve o menor MAE no corte temporal, 0,390. A
+contribuição do trabalho consiste em estimar o valor pago para um comprador
+especificado a partir da série de partidas, com entradas restritas ao que se
+conhecia em cada data.
+
+\newpage
+A mediana do erro percentual absoluto caiu de 41,7\% com o valor de mercado
+isolado para 31,2\% com o modelo. Em metade das transferências, o valor pago
+ficou entre 0,73 e 1,38 vez a previsão. O ganho em relação às referências é
+expressivo, mas o erro individual ainda limita a precisão de cada estimativa.
+
+Quanto à segunda questão, a análise de remoção das entradas mostrou que o ganho da série decorre
+principalmente da trajetória do valor de mercado. Minutos disputados e
+pontos da equipe acrescentaram pouco na presença das demais informações.
+Entre as variáveis da transferência, destacaram-se o contrato restante e
+os valores dos elencos. A aplicação permite atualizar as estimativas para
+compradores especificados após cada partida, conforme a disponibilidade
+das avaliações públicas.
+
+Três direções são propostas para trabalhos futuros:
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item[1)] Prever a evolução das entradas temporais para estimar valores de
+  transferência em datas futuras.
+  \item[2)] Incorporar indicadores mais detalhados de desempenho por partida
+  e verificar se acrescentam informação à trajetória do valor de mercado.
+  \item[3)] Investigar uma abordagem bayesiana que estime a distribuição
+  preditiva do valor de transferência e produza intervalos para cada
+  jogador, data e comprador.
+\end{enumerate}

@@ -1,0 +1,253 @@
+\section{Resultados e discussão}
+\label{cap:resultados}
+
+\subsection{Comparação dos modelos}
+
+Na validação por jogador (Tabela~\ref{tab:resultados}), as 11.791
+transferências são previstas por modelos treinados sem o jogador, mas com
+dados de todos os anos. O LightGBM sobre resumos obteve o
+menor MAE, 0,399, contra 0,617 do valor de mercado empregado diretamente como
+previsão. A redução relativa do MAE é de 35,3\% (intervalo de 95\%:
+34,2\% a 36,5\%). Em relação à mediana da liga vendedora, a redução é de
+48,1\% (47,0\% a 49,1\%).
+
+Como o erro é calculado no logaritmo, uma diferença de 0,1 entre previsão e
+observação equivale aproximadamente a uma discrepância relativa de 10\% no
+valor de transferência. A mediana do erro percentual absoluto do modelo
+selecionado é de 31,2\%. Os quartis dos resíduos fora do grupo delimitam,
+na escala original, uma faixa empírica de 0,73 a 1,38 vez o valor previsto.
+Essa faixa contém metade das transferências avaliadas e não constitui um
+intervalo de previsão condicional a cada caso.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Validação por jogador: desempenho em jogadores ausentes do treinamento.}
+  \label{tab:resultados}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+    \toprule
+    \textbf{Procedimento} & \textbf{MAE ($\log v$)} & \textbf{APE mediano (\%)} & \textbf{$R^2$} \\
+    \midrule
+    Mediana da liga vendedora & 0,768 & 61,5 & 0,152 \\
+    Último valor de mercado & 0,617 & 41,7 & 0,307 \\
+    \midrule
+    LightGBM sem série & 0,496 & 36,9 & 0,577 \\
+    \midrule
+    InceptionTime & 0,418 & 32,5 & 0,719 \\
+    Transformer por trechos & 0,417 & 32,6 & 0,723 \\
+    \textbf{LightGBM sobre resumos} & \textbf{0,399} & \textbf{31,2} & \textbf{0,745} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+O LightGBM sobre resumos supera o Transformer por trechos e a InceptionTime
+por 4,4\% e 4,7\% em MAE, respectivamente. O controle sem série obteve
+MAE de 0,496: a inclusão dos resumos reduziu esse erro em 19,6\%
+(18,4\% a 20,7\%). Assim, os dados temporais acrescentam informação às
+variáveis da transferência, embora sua representação por estatísticas
+simples tenha sido mais precisa que a codificação pelas redes avaliadas.
+
+A Figura~\ref{fig:erro-modelo} representa o erro dos seis procedimentos.
+As duas redes também superaram o controle sem série, indicando que a
+informação temporal não depende de uma arquitetura específica. A vantagem
+dos resumos limita-se ao conjunto e à configuração avaliados.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{MAE do logaritmo do valor de transferência por procedimento na validação por jogador.}
+  \label{fig:erro-modelo}
+  \includegraphics[width=.84\linewidth]{4_01_erro_por_modelo}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria.}
+\end{figure}
+
+Por faixa do valor de mercado em $d_i-30$ dias, o MAE do LightGBM sobre
+resumos é maior para jogadores com valor de mercado inferior a 2 milhões de
+euros (0,42) e entre 2 e 5 milhões (0,42), e diminui nas faixas superiores, até
+0,25 entre 40 e 80 milhões. Acima de 80 milhões, o MAE é de 0,24, mas a faixa
+contém somente 20 transferências, o que exige cautela em sua interpretação.
+
+A Figura~\ref{fig:faixa-valor} mostra que a referência por mediana da liga
+apresenta erro crescente nas faixas superiores porque não distingue
+jogadores de valores de mercado muito diferentes. O modelo ajustado
+apresenta o padrão oposto, coerente com a variável alvo expressa como
+razão ao valor de mercado.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{MAE do logaritmo do valor de transferência por faixa do valor de mercado em $d_i-30$ dias.}
+  \label{fig:faixa-valor}
+  \includegraphics[width=.86\linewidth]{4_02_erro_por_faixa_de_valor}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria. Os números entre parênteses indicam transferências por faixa.}
+\end{figure}
+
+Durante o desenvolvimento, foram comparadas janelas de 20 e 30 partidas,
+além da carreira completa, e uma versão da série com seis canais. As
+janelas mais longas e os canais adicionais não reduziram o erro dos modelos
+finais. Também foram exploradas transformações convolucionais e arquiteturas
+recorrentes. Nenhuma superou o LightGBM sobre os 15 resumos na avaliação
+realizada.
+
+\subsection{Contribuição das entradas e generalização temporal}
+
+O novo treinamento do LightGBM sobre resumos após a remoção de entradas
+permite medir sua contribuição. A remoção de todos os
+canais eleva o erro em 24,4\% em relação ao modelo completo. A remoção
+isolada do canal do valor de mercado produz praticamente o mesmo aumento.
+A retirada dos minutos disputados eleva o MAE em apenas 0,3\%, e a dos pontos
+da equipe, em 0,1\%. Entre as variáveis da transferência,
+destacam-se o contrato restante (4,3\%) e os valores dos elencos (3,6\%). Os efeitos
+da remoção medem contribuição preditiva condicionada às demais entradas,
+não efeitos causais.
+
+A Figura~\ref{fig:ablacao} apresenta as demais remoções. As contribuições
+da data da transferência e da idade são de 2,0\% e 1,9\%, e a dos valores das
+ligas é de 1,5\%. Efeitos pequenos após a retirada de uma entrada
+indicam que sua informação pode estar representada pelas outras variáveis. Esses resultados não demonstram ausência de relação com o valor de transferência.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Variação do MAE do LightGBM após a remoção e o novo treinamento de grupos de entradas.}
+  \label{fig:ablacao}
+  \includegraphics[width=.74\linewidth]{5_02_ablacao_por_entrada}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria. Cada canal é retirado com seus cinco resumos.}
+\end{figure}
+
+A contribuição temporal observada decorre, portanto, sobretudo da trajetória
+recente do valor de mercado. Uma explicação possível é que essa estimativa
+coletiva já incorpore parte das informações de participação e desempenho.
+Os resultados não permitem separar tal mecanismo de outras associações
+entre as entradas. Os resumos da trajetória acrescentam informação mesmo
+quando o último valor de mercado integra a variável alvo como base.
+
+A validação por jogador admite treinamento com transferências posteriores à
+prevista. No corte temporal, treina-se com as anteriores a julho de 2023 e
+avaliam-se as 3.483 a partir de julho de 2024, com possível repetição de jogadores.
+
+A Tabela~\ref{tab:temporal} mostra que, no corte temporal, o LightGBM sobre resumos
+mantém o menor MAE, 0,390, e que os três modelos com a série superam o controle
+e as referências. A ordem entre as duas redes inverte-se em relação à validação
+por jogador, de modo que os resultados não distinguem uma da outra. O desempenho
+do modelo selecionado na validação por jogador não depende, portanto,
+exclusivamente da mistura de anos entre treinamento e teste. Como os conjuntos
+de teste diferem, os valores das Tabelas~\ref{tab:resultados} e~\ref{tab:temporal}
+não são diretamente comparáveis entre si.
+
+Por segmento da validação por jogador, o MAE do modelo selecionado é 0,458 para jogadores de até
+21 anos e 0,450 quando não há informação contratual. Esses valores são
+maiores que o MAE global de 0,399. A interpretação é compatível,
+respectivamente, com maior incerteza sobre o desempenho futuro do jogador
+e com a ausência de uma variável relevante, mas o experimento não
+identifica essas causas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Corte temporal: desempenho em período posterior ao do treinamento.}
+  \label{tab:temporal}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+    \toprule
+    \textbf{Procedimento} & \textbf{MAE ($\log v$)} & \textbf{APE mediano (\%)} & \textbf{$R^2$} \\
+    \midrule
+    Mediana da liga vendedora & 0,798 & 61,1 & 0,142 \\
+    Último valor de mercado & 0,550 & 38,6 & 0,481 \\
+    \midrule
+    LightGBM sem série & 0,483 & 35,1 & 0,619 \\
+    \midrule
+    InceptionTime & 0,410 & 31,6 & 0,756 \\
+    Transformer por trechos & 0,424 & 33,0 & 0,741 \\
+    \textbf{LightGBM sobre resumos} & \textbf{0,390} & \textbf{30,4} & \textbf{0,774} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Aplicação}
+
+O modelo selecionado foi reajustado com todas as transferências e 662
+árvores, número mediano das cinco rodadas de validação. Em cada data
+elegível após uma partida, a aplicação calcula o valor estimado de
+transferência com as entradas então disponíveis e com um clube comprador
+especificado. Para Endrick e Lamine Yamal, calculam-se curvas sob três cenários de
+clube comprador. A Tabela~\ref{tab:aplicacao} apresenta a estimativa na
+última data disponível de cada jogador. A aplicação interativa do
+repositório permite consultar as curvas de 7.195 jogadores ativos das
+ligas estudadas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Valor estimado de transferência na última data de referência de cada jogador, por clube comprador, em milhões de euros.}
+  \label{tab:aplicacao}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcccc}
+    \toprule
+    \textbf{Jogador} & \textbf{Data de referência} & \textbf{Manchester City} & \textbf{Real Madrid} & \textbf{Benfica} \\
+    \midrule
+    Endrick & 08/11/2026 & 56,7 & 51,2 & 46,6 \\
+    \addlinespace[2pt]
+    Lamine Yamal & 09/11/2026 & 311,3 & 285,3 & 262,5 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+As Figuras~\ref{fig:endrick} e~\ref{fig:yamal} apresentam as estimativas
+após cada partida, para Manchester City, Real Madrid e Benfica. As curvas
+de um mesmo jogador se movem conjuntamente porque compartilham a série. As diferenças entre clubes compradores decorrem dos valores de seus elencos
+e de suas ligas. Na última data de Endrick, as estimativas correspondem
+a 98\% a 100\% dos máximos dos 12 meses anteriores. Para Lamine Yamal, a
+96\% a 98\%. Essas razões descrevem apenas a trajetória estimada pelo modelo.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Valor estimado de transferência de Endrick ao longo do tempo, para três clubes compradores.}
+  \label{fig:endrick}
+  \includegraphics[width=.88\linewidth]{6_01_endrick_valor_por_comprador}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria com dados do Transfermarkt.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Valor estimado de transferência de Lamine Yamal ao longo do tempo, para três clubes compradores.}
+  \label{fig:yamal}
+  \includegraphics[width=.88\linewidth]{6_02_lamine_yamal_valor_por_comprador}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria com dados do Transfermarkt.}
+\end{figure}
+
+Essas estimativas ilustram a avaliação sucessiva do mesmo modelo. Elas não antecipam
+partidas futuras. Como o ajuste final inclui as transferências dos dois
+jogadores, os exemplos não constituem teste independente. A precisão fora
+da amostra é a da validação por jogador e do corte temporal.
+
+\subsection{Discussão e limitações}
+
+A redução do erro em relação às referências aparece tanto na validação por
+jogador quanto no corte temporal. Em cada avaliação, os procedimentos são
+comparados nas mesmas transferências. A divisão por jogador mantém todas as
+transferências de um atleta no mesmo grupo, e os intervalos dos ganhos são
+calculados por reamostragem de jogadores. As entradas usam informações
+anteriores à data de referência. Com 25 entradas e baixo custo de cálculo, o
+modelo selecionado permite atualizar as estimativas após cada partida.
+
+O desempenho depende principalmente da trajetória do valor de mercado,
+uma estimativa coletiva cujo processo de elaboração não é observado. Na
+ablação, os minutos disputados e os pontos da equipe acrescentam pouco
+quando essa trajetória está disponível. Isso não permite concluir que a
+participação em partidas seja irrelevante, nem que estatísticas de desempenho
+mais detalhadas teriam o mesmo resultado. As curvas da aplicação mostram
+associações aprendidas pelo modelo, sem identificar efeitos causais.
+
+A avaliação cobre transferências divulgadas de pelo menos 1 milhão de euros
+de jogadores identificados nos elencos das dezesseis ligas estudadas. A
+regra de elegibilidade também exige histórico suficiente de partidas e de
+valor de mercado. Assim, o erro medido não descreve o desempenho para
+jogadores excluídos ou transferências de menor valor. Os valores dos elencos
+e das ligas incluem apenas avaliações dos jogadores coletados e têm cobertura
+menor fora dessas ligas e nos primeiros anos.
+
+Há ainda limitações nos registros disponíveis. Valores de transferência
+podem não ser divulgados ou podem ser arredondados. Informações sobre
+contratos, pagamentos condicionais e prioridades dos clubes são parciais.
+A defasagem de 30 dias reduz o risco de usar avaliações atualizadas durante
+uma negociação, mas não garante que as avaliações anteriores sejam
+independentes de negociações já iniciadas.

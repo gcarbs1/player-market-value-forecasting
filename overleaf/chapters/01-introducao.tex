@@ -1,0 +1,88 @@
+\section{Introdução}
+\label{cap:introducao}
+
+No futebol, o valor de uma transferência é definido em uma negociação entre
+o clube que detém o jogador e o clube interessado em contratá-lo. O preço
+acordado depende das características do atleta, das condições de seu contrato
+e dos clubes envolvidos, como discutem \citeonline{carmichael1993bargaining}.
+Uma referência pública para estimar esse preço é o valor de mercado divulgado
+pelo Transfermarkt. \citeonline{herm2014crowd} observaram que essas avaliações
+coletivas estão associadas aos valores pagos em transferências.
+
+Além dessas informações, o histórico de partidas do jogador permite
+acompanhar sua trajetória recente. Em cada partida, pode-se observar
+quanto tempo ele permaneceu em campo, o resultado de sua equipe e o valor de
+mercado conhecido naquela data. Organizadas na ordem dos jogos, essas
+informações formam uma série temporal.
+
+Neste trabalho, as partidas anteriores às transferências são combinadas
+com variáveis do jogador, do contrato e dos clubes para estimar o valor
+de transferência em uma data de referência e para um comprador especificado.
+Trata-se de uma tarefa de regressão extrínseca de séries
+temporais, pois o valor previsto é externo à série utilizada como entrada,
+conforme a definição de \citeonline{tan2021tser}.
+
+Em cada data de referência, o modelo utiliza somente informações já
+disponíveis. Suas estimativas podem, portanto, ser atualizadas após cada
+partida e comparadas entre compradores, sem projetar jogos futuros. Para
+avaliar o modelo, os valores previstos são comparados aos valores pagos nas
+transferências separadas para teste.
+
+\newpage
+Para realizar essa investigação, foram reunidos registros de partidas,
+transferências e avaliações de mercado de jogadores vinculados a dezesseis
+ligas. Os registros de partidas deram origem a séries anteriores a cada
+transferência, utilizadas na comparação de seis procedimentos de previsão.
+Eles abrangem o uso direto do
+valor de mercado, modelos baseados nas características da transferência e
+modelos que também utilizam as séries de partidas.
+
+A avaliação das previsões separa os jogadores e também considera
+transferências posteriores ao período de treinamento. O efeito de retirar
+entradas do modelo selecionado também foi examinado. A aplicação interativa será
+disponibilizada em \url{https://gcarbs1.github.io/player-market-value-forecasting/}
+para consulta das estimativas em diferentes datas e para diferentes compradores.
+
+\subsection{Motivação e objetivos}
+
+O valor de mercado é uma referência para estimar o preço de uma
+transferência, mas suas avaliações são publicadas em datas irregulares.
+Entre duas atualizações, a participação do jogador em partidas e o contexto
+dos clubes podem mudar. O objetivo deste trabalho é investigar se essas
+informações permitem estimar o valor pago com mais precisão em uma data
+escolhida, considerando um possível comprador.
+
+Essa investigação se desdobra em duas questões:
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item[1)] É possível prever o valor pago em uma transferência a partir da
+  série de partidas e das variáveis da transferência, com erro menor que o do
+  valor de mercado usado diretamente como previsão?
+  \item[2)] Quais variáveis mais influenciam essa previsão?
+\end{enumerate}
+
+\subsection{Trabalhos relacionados}
+
+\citeonline{herm2014crowd} relacionaram as avaliações do Transfermarkt aos
+valores pagos em transferências. \citeonline{mchale2023transfer} estimaram
+esses valores com indicadores agregados de desempenho e aprendizado de máquina.
+A dimensão temporal aparece em \citeonline{vanarem2025forecasting}, que usaram
+indicadores defasados de desempenho para projetar a evolução de um valor estimado de
+transferência, e em \citeonline{wang2026marketvalue}, que representaram
+trajetórias entre temporadas com uma rede recorrente para prever avaliações
+de mercado do Transfermarkt.
+
+Este trabalho estima o valor pago em transferências a partir de partidas
+anteriores e dados do jogador, do contrato e dos clubes. A comparação abrange
+modelos sem a série, modelos alimentados por resumos e redes que recebem as
+partidas em ordem.
+
+\subsection{Organização do texto}
+
+A Seção~\ref{cap:fundamentacao} apresenta a formulação do problema e os
+fundamentos dos modelos considerados. A Seção~\ref{cap:metodologia} descreve
+os dados, a construção das entradas e o protocolo de avaliação. A
+Seção~\ref{cap:resultados} reúne a comparação dos modelos, a análise das
+entradas e os exemplos da aplicação. A Seção~\ref{cap:conclusao} apresenta as
+conclusões e as possibilidades de continuidade do estudo.

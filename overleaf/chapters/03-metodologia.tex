@@ -1,0 +1,246 @@
+\section{Metodologia}
+\label{cap:metodologia}
+
+\subsection{Dados e unidade de análise}
+
+A coleta no Transfermarkt partiu dos elencos de dezesseis primeiras divisões entre
+2019 e 2026: Inglaterra, Espanha, Alemanha, Itália, França, Portugal, Países
+Baixos, Brasil, Turquia, Bélgica, Arábia Saudita, Dinamarca, Suíça, Áustria,
+México e a MLS, dos Estados Unidos e do Canadá. Para os 27.457 jogadores
+identificados, coletaram-se históricos de partidas, transferências e valor de
+mercado. A seleção dos elencos delimita os jogadores estudados, cujos
+históricos de partidas abrangem toda a carreira, inclusive competições
+externas às dezesseis ligas. Após a preparação, os registros compreendem
+11.394.738 combinações de jogador e partida, 255.669 transferências e
+435.024 avaliações positivas de valor de mercado.
+
+A unidade de análise é a transferência definitiva de um jogador de linha,
+realizada a partir de julho de 2012 e com valor divulgado de pelo menos
+1 milhão de euros. O limite concentra o estudo em negociações com
+compensação econômica substantiva. Em um experimento preliminar, as previsões
+para transferências dessa faixa tiveram MAE cerca de 16\% menor quando o
+treinamento se limitou a valores a partir de 1 milhão de euros do que quando
+incluiu valores a partir de 10 mil euros.
+
+Após aplicar os critérios de tipo, período e valor, restam 12.392
+transferências. Dessas, 12.157 têm pelo menos 20 partidas anteriores do
+jogador pelos clubes em que estava. A regra de disponibilidade do valor de mercado, descrita
+adiante, reduz o conjunto a 11.791 transferências de 7.049 jogadores. Nesse
+conjunto, o valor de transferência tem mediana de 3,6 milhões de euros,
+primeiro e terceiro quartis de 2,0 e 8,5 milhões de euros e percentil 95 de
+30 milhões de euros.
+
+\subsection{Representação temporal e variável alvo}
+
+Seja $d_i$ a data da transferência $i$, $v_i>0$ seu valor de transferência
+e $X_i\in\mathbb{R}^{3\times 20}$ a janela, em ordem cronológica, das 20 partidas
+mais recentes do jogador antes de $d_i$. A janela reúne jogos do clube ao
+qual ele estava vinculado em cada data, inclusive por empréstimo, e mantém
+aqueles em que não entrou em campo. Os três canais são:
+
+\begin{table}[H]
+  \centering
+  \caption{Canais observados em cada partida da janela.}
+  \label{tab:canais}
+  \small
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Canal} & \textbf{Valor registrado em cada partida} \\
+    \midrule
+    \textbf{Minutos disputados} & Minutos em campo reescalados para uma partida de 90 minutos. Usa-se zero quando o jogador não atuou. \\
+    \midrule
+    \textbf{Pontos da equipe} & Três na vitória, um no empate e zero na derrota do clube. \\
+    \midrule
+    \textbf{Valor de mercado} & Logaritmo da última avaliação publicada mais de 30 dias antes da partida. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+O valor de mercado do Transfermarkt é uma estimativa coletiva publicada em
+datas irregulares, que não distingue o clube comprador. Como uma avaliação
+próxima à transferência pode refletir informações sobre a negociação, seu
+uso exige uma regra temporal explícita.
+A defasagem de 30 dias é aplicada tanto ao canal temporal quanto à avaliação
+utilizada na data de referência. Ela reduz a possibilidade de incluir uma
+avaliação atualizada durante a negociação: em 30,6\% das transferências, a
+avaliação imediatamente anterior à data da transferência foi publicada nos
+30 dias precedentes. Para a transferência $i$, $v_i$ é o valor pago e $m_i$
+é a última avaliação de mercado do jogador publicada estritamente antes de
+$d_i-30$ dias. A variável alvo ajustada pelos modelos é a razão em escala
+logarítmica
+\begin{equation}
+  r_i=\log(v_i/m_i),\qquad
+  \widehat{\log v_i}=\log m_i+\widehat r_i.
+  \label{eq:alvo-razao}
+\end{equation}
+Assim, o modelo aprende um fator multiplicativo sobre o valor de mercado.
+Essa parametrização também evita que a previsão do modelo de árvores fique
+restrita aos valores absolutos observados nas folhas do treinamento. Para
+jogadores com valor de mercado elevado, o ajuste da razão pode produzir
+estimativas acima da faixa usual de valores de transferência do conjunto,
+sem exigir extrapolação direta das árvores na escala absoluta.
+Uma transferência é elegível somente se a primeira avaliação do jogador
+precede em mais de 30 dias a primeira partida da janela. A condição define
+$m_i$ e todos os pontos do canal temporal sem imputação.
+
+\subsection{Variáveis conhecidas na data de referência}
+
+Além de $X_i$, utilizam-se dez variáveis $\boldsymbol z_i$, calculadas com
+informações anteriores a $d_i$. As convocações correspondem a sequências de partidas de seleção em que o
+jogador constou da relação, separadas por no máximo 14 dias. Para o valor
+dos elencos, consideram-se avaliações de até 365 dias dos jogadores
+associados a cada clube. O valor de uma liga é a soma do valor dos elencos dos
+clubes que a disputam. Como as avaliações são as dos jogadores coletados,
+essas medidas são mais completas nas dezesseis ligas e nos anos recentes.
+A Tabela~\ref{tab:variaveis} apresenta a composição de $\boldsymbol z_i$.
+
+\newpage
+\begin{table}[H]
+  \centering
+  \caption{Variáveis da transferência calculadas na data de referência.}
+  \label{tab:variaveis}
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.27}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Variável} & \textbf{Definição na data de referência} \\
+    \midrule
+    \textbf{Idade} & Idade do jogador em anos. \\
+    \addlinespace[2pt]
+    \textbf{Posição} & Defesa, meio-campo ou ataque, segundo o registro do jogador. \\
+    \addlinespace[2pt]
+    \textbf{Momento do mercado} & Ano decimal da data de referência. \\
+    \midrule
+    \textbf{Contrato restante} & Logaritmo de um mais os dias até o fim do contrato conhecido com o clube detentor. O valor fica ausente quando não há registro. \\
+    \midrule
+    \textbf{Convocações} & Número de convocações anteriores à data de referência. \\
+    \addlinespace[2pt]
+    \textbf{Convocações em 12 meses} & Número de convocações nos 365 dias anteriores. \\
+    \midrule
+    \textbf{Valor do elenco vendedor} & Logaritmo de um mais o valor do elenco do clube detentor em $d_i-30$ dias. \\
+    \addlinespace[2pt]
+    \textbf{Valor do elenco comprador} & Mesma medida para o clube comprador. \\
+    \midrule
+    \textbf{Valor da liga vendedora} & Logaritmo de um mais o valor da liga do clube detentor em $d_i-30$ dias. \\
+    \addlinespace[2pt]
+    \textbf{Valor da liga compradora} & Mesma medida para a liga do clube comprador. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Informações contratuais ausentes são tratadas pelos
+modelos. Não se imputam valores de mercado para satisfazer a elegibilidade.
+O contrato restante está ausente em 13,4\% das transferências, e o valor da
+liga, em 1,0\% dos vendedores e 0,7\% dos compradores. As ausências
+são encaminhadas pelo tratamento próprio do LightGBM e por indicadores nas
+redes neurais.
+
+\subsection{Modelos e avaliação}
+
+A Tabela~\ref{tab:modelos} reúne as duas referências, o controle sem
+série e os três modelos que recebem a janela de partidas. Os quatro
+modelos ajustados usam a variável alvo da
+Equação~\eqref{eq:alvo-razao}. A mediana por liga é estimada sem transferências do grupo de teste. Ligas
+com menos de 20 transferências no treinamento recebem a mediana geral.
+
+\begin{table}[H]
+  \centering
+  \caption{Informação utilizada por cada procedimento da comparação.}
+  \label{tab:modelos}
+  \small
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Procedimento} & \textbf{Informação utilizada} \\
+    \midrule
+    Mediana da liga vendedora & Mediana de $\log v$ no treino, por liga do clube vendedor. \\
+    Último valor de mercado & $m_i$, sem ajuste. \\
+    \midrule
+    LightGBM sem série & Dez variáveis da transferência. \\
+    \midrule
+    LightGBM sobre resumos & Dez variáveis e 15 resumos da janela. \\
+    InceptionTime & Dez variáveis e janela ordenada. \\
+    Transformer por trechos & Dez variáveis e janela ordenada. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Para o LightGBM, cada canal é resumido por média, desvio padrão, primeiro e último
+valor e inclinação linear em função da posição da partida. Obtêm-se 15
+resumos, combinados às dez variáveis da transferência. O LightGBM minimiza
+a perda absoluta $|r_i-\widehat r_i|$, com taxa de aprendizado de 0,05,
+15 folhas por árvore e parada antecipada na validação
+\cite{ke2017lightgbm}. Os
+dois modelos LightGBM usam a mesma perda, com no mínimo 50 observações por
+folha e até 5.000 árvores. A parada antecipada ocorre após 200 iterações
+sem melhora.
+
+A Figura~\ref{fig:metodologia} apresenta as entradas, a variável alvo e as
+duas formas de validação do modelo selecionado. O valor de mercado usado
+como base da variável alvo não constitui uma entrada adicional do LightGBM. Sua trajetória aparece entre os 15 resumos da série.
+
+\begin{figure}[H]
+  \centering
+  \caption{Série de três canais, resumos, variáveis da transferência e saída do LightGBM.}
+  \label{fig:metodologia}
+  \includegraphics[width=.92\linewidth]{5_01_metodologia}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria. As séries representadas são ilustrativas.}
+\end{figure}
+
+As duas redes recebem a janela completa e as mesmas variáveis da
+transferência. As entradas numéricas são padronizadas com o conjunto de
+treinamento, e as ausências recebem indicadores próprios. Em ambas, a
+representação da janela é combinada às variáveis da transferência e passa
+por camadas de 128, 64 e uma unidade. A Figura~\ref{fig:metodologia-redes}
+apresenta essa estrutura comum.
+
+A InceptionTime emprega dois blocos residuais de três módulos, com filtros
+de 10, 20 e 40 partidas limitados ao tamanho da janela, seguidos da média
+no tempo. O Transformer divide a janela em trechos de dez partidas com três
+canais e acrescenta um \emph{token} para as variáveis da transferência. Duas
+camadas de atenção com quatro cabeças processam os \emph{tokens}. Ambas são
+treinadas com AdamW, taxa de aprendizado de $10^{-3}$, perda absoluta e lotes
+de até 256 transferências sorteadas a cada época. O treinamento termina após
+oito épocas sem melhora. O mesmo protocolo permite comparar as arquiteturas,
+embora elas tenham números diferentes de parâmetros.
+
+\begin{figure}[H]
+  \centering
+  \caption{Janela ordenada, codificadores, variáveis da transferência e saída das redes InceptionTime e Transformer por trechos. A seta tracejada indica o \emph{token} adicional do Transformer.}
+  \label{fig:metodologia-redes}
+  \includegraphics[width=.92\linewidth]{5_03_metodologia_redes}
+  \parbox{\linewidth}{\footnotesize Fonte: elaboração própria. As séries representadas são ilustrativas.}
+\end{figure}
+
+Os jogadores são sorteados em cinco grupos. Em cada rodada, um grupo é
+reservado para teste, o seguinte para parada antecipada e os três restantes
+para treinamento. Todas as transferências de um jogador pertencem ao mesmo
+grupo. Avalia-se também um corte temporal: treinamento antes de julho de
+2023, validação de julho de 2023 a junho de 2024 e teste a partir de julho
+de 2024. As métricas são o erro absoluto médio do logaritmo do valor de
+transferência (MAE), a mediana do erro percentual absoluto no valor
+original (APE) e o coeficiente de determinação:
+\begin{equation}
+ \mathrm{MAE}=\frac1n\sum_i|\widehat y_i-y_i|,\quad
+ \mathrm{APE}_i=|e^{\widehat y_i-y_i}-1|,\quad
+ R^2=1-\frac{\sum_i(y_i-\widehat y_i)^2}
+              {\sum_i(y_i-\overline y)^2},\qquad y_i=\log v_i.
+ \label{eq:metricas}
+\end{equation}
+Os intervalos de 95\% para ganhos relativos no MAE usam 1.000
+reamostragens de jogadores, com reposição. A contribuição de cada entrada
+do melhor modelo é examinada por novo treinamento após sua remoção, sob os
+mesmos cinco grupos.
+
+Para um modelo $a$ e uma referência $b$, o ganho relativo reportado é
+$g(a,b)=1-\mathrm{MAE}_{a}/\mathrm{MAE}_{b}$. Em cada reamostragem, todas as
+transferências de um jogador são selecionadas conjuntamente, preservando
+sua dependência. Os limites dos intervalos correspondem aos quantis de
+2,5\% e 97,5\% das 1.000 estimativas do ganho. A validação cruzada mede
+generalização a outros jogadores, enquanto o corte temporal examina
+transferências posteriores ao período de treinamento. As duas análises
+respondem a questões complementares.

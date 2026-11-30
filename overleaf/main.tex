@@ -1,0 +1,113 @@
+\documentclass[
+  12pt,
+  openany,
+  oneside,
+  a4paper,
+  chapter=TITLE,
+  english,
+  brazil
+]{USPSC-classe/USPSC}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{indentfirst}
+\usepackage{hyphenat}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\DeclareMathSizes{10}{10}{8}{6}
+\usepackage[alf,
+  abnt-emphasize=bf,
+  abnt-thesis-year=both,
+  abnt-repeated-author-omit=no,
+  abnt-last-names=abnt,
+  abnt-etal-cite=3,
+  abnt-etal-list=3,
+  abnt-etal-text=it,
+  abnt-and-type=e,
+  abnt-doi=doi,
+  abnt-url-package=none,
+  abnt-verbatim-entry=no
+]{abntex2cite}
+\usepackage{USPSC-classe/ABNT6023-10520}
+
+\bibliographystyle{USPSC-classe/abntex2-alf-USPSC}
+\renewcommand{\ABNTEXcaptiondelim}{:~}
+\graphicspath{{figures/}}
+
+% O programa só alimenta campos da classe que não são impressos neste
+% trabalho de disciplina. A abertura está em chapters/00-abertura.tex.
+\siglaunidade{ICMC}
+\programa{MCCp}
+
+% Código da disciplina Aprendizado de Máquina para Séries Temporais (2026).
+\def\codigodisciplina{SCC5977}
+
+\titulo{Previsão de valores de transferência no futebol por regressão extrínseca de séries temporais}
+\titleabstract{Forecasting football transfer fees through time series extrinsic regression}
+\tituloadic{Forecasting football transfer fees through time series extrinsic regression}
+\tituloresumo{Previsão de valores de transferência no futebol por regressão extrínseca de séries temporais}
+
+\autor{Gabriel Carbinatto}
+\autorficha{Carbinatto, Gabriel}
+\autorabr{CARBINATTO, G.}
+\local{São Carlos}
+\data{2026}
+
+\notacapaicmc{Trabalho prático da disciplina SCC5977\\Aprendizado de Máquina para Séries Temporais (2026), ICMC-USP\\Número USP: 12725411}
+
+\renewcommand{\orientadorname}{Docente:}
+\orientador{Prof. Diego Furtado Silva}
+\orientadoradic{Instructor: Prof. Diego Furtado Silva}
+\orientadorcorpoficha{docente Diego Furtado Silva}
+\orientadorficha{Silva, Diego Furtado}
+
+\hypersetup{
+  pdftitle={\imprimirtitulo},
+  pdfauthor={\imprimirautor},
+  pdfsubject={Trabalho prático de Aprendizado de Máquina para Séries Temporais},
+  pdfkeywords={futebol, transferências, valor de mercado, séries temporais, regressão extrínseca, LightGBM},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  bookmarksdepth=4
+}
+
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+
+% O modelo oficial do ICMC reduz os títulos para 12 pt após iniciar o
+% documento. Sem estas redefinições, a classe usa \Huge nos títulos de
+% capítulos e elementos como Resumo e Sumário.
+\renewcommand{\ABNTEXchapterfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsectionfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsubsectionfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsubsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+\renewcommand{\ABNTEXsubsubsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+
+% Trabalho de disciplina: sem capa, folha de rosto, resumo ou sumário. O texto
+% abre no bloco de identificação e segue, na mesma página, para a Introdução.
+\textual
+\input{chapters/00-abertura}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\input{chapters/01-introducao}
+\input{chapters/02-fundamentacao}
+\input{chapters/03-metodologia}
+\input{chapters/04-resultados}
+\input{chapters/05-conclusao}
+
+\postextual
+\bibliography{references}
+
+\end{document}
